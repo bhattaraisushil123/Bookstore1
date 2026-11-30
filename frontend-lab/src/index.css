@@ -1,6 +1,7 @@
+```css
 @import "tailwindcss";
 
-/* 1. Raw tokens, switched by the data-theme attribute set in ThemeContext */
+/* 1. Light Theme */
 :root {
   --bg: #f8fafc;
   --surface: #ffffff;
@@ -11,6 +12,8 @@
   --border: #e2e8f0;
   --radius: 0.75rem;
 }
+
+/* 2. Dark Theme */
 [data-theme="dark"] {
   --bg: #0b1220;
   --surface: #131c2e;
@@ -21,7 +24,7 @@
   --border: #243049;
 }
 
-/* 2. Expose tokens as Tailwind utilities: bg-surface, text-muted, rounded-card ... */
+/* 3. Tailwind Theme Tokens */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -34,4 +37,34 @@
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
-body { @apply bg-bg text-fg font-sans antialiased; }
+/* 4. Global Body Styling */
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+}
+
+/* 5. Users Grid Layout */
+.users-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* 6. Users List Layout */
+.users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* 7. User Card Styling */
+.users-grid > div,
+.users-list > div {
+  padding: 16px;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+```

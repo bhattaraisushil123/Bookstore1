@@ -9,19 +9,10 @@ export default function Layout() {
 
   return (
     <>
-      <header className="border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900 dark:text-white">
-        <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 p-4">
-          <span className="mr-auto text-lg font-semibold">
-            frontend-lab
-          </span>
-
-          <NavLink to="/" className="hover:text-blue-500">
-            Home
-          </NavLink>
-
-          <NavLink to="/users" className="hover:text-blue-500">
-            Users
-          </NavLink>
+      <header>
+        <nav>
+          <NavLink to="/">Home</NavLink>{' '}
+          <NavLink to="/users">Users</NavLink>{' '}
 
           {user ? (
             <button onClick={logout}>
@@ -31,16 +22,13 @@ export default function Layout() {
             <NavLink to="/login">Login</NavLink>
           )}
 
-          <button
-            onClick={toggle}
-            className="rounded border px-3 py-1"
-          >
-            {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+          <button onClick={toggle}>
+            {theme === 'dark' ? '☀️' : '🌙'}
           </button>
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl p-4 md:p-8">
+      <main>
         <Outlet />
       </main>
     </>
