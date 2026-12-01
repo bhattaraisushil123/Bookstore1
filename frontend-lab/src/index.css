@@ -1,7 +1,7 @@
-```css
+
 @import "tailwindcss";
 
-/* 1. Light Theme */
+/* Light Theme */
 :root {
   --bg: #f8fafc;
   --surface: #ffffff;
@@ -13,7 +13,7 @@
   --radius: 0.75rem;
 }
 
-/* 2. Dark Theme */
+/* Dark Theme */
 [data-theme="dark"] {
   --bg: #0b1220;
   --surface: #131c2e;
@@ -24,7 +24,7 @@
   --border: #243049;
 }
 
-/* 3. Tailwind Theme Tokens */
+/* Tailwind Theme Tokens */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -37,12 +37,20 @@
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
-/* 4. Global Body Styling */
-body {
-  @apply bg-bg text-fg font-sans antialiased;
+/* Global Styling */
+* {
+  box-sizing: border-box;
 }
 
-/* 5. Users Grid Layout */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, sans-serif;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* Users Grid */
 .users-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -50,7 +58,7 @@ body {
   margin-top: 20px;
 }
 
-/* 6. Users List Layout */
+/* Users List */
 .users-list {
   display: flex;
   flex-direction: column;
@@ -58,7 +66,7 @@ body {
   margin-top: 20px;
 }
 
-/* 7. User Card Styling */
+/* User Cards */
 .users-grid > div,
 .users-list > div {
   padding: 16px;
@@ -67,4 +75,3 @@ body {
   border: 1px solid var(--border);
   border-radius: 8px;
 }
-```

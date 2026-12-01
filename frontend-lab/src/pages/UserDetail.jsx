@@ -13,10 +13,9 @@ export default function UserDetail() {
     <div>
       <h1>User Details</h1>
       <p>ID: {user.id}</p>
-      <p>Name: {user.name}</p>
+      <p>Name: {user.firstName} {user.lastName}</p>
       <p>Email: {user.email}</p>
       <p>Phone: {user.phone}</p>
-      <p>Website: {user.website}</p>
 
       <Link to="/users">Back to Users</Link>
     </div>

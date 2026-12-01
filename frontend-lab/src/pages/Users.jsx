@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom';
 import { useUsers } from '../hooks/useUsers.js';
 import { useUiStore } from '../store/ui.js';
+import AddUser from '../components/AddUser.jsx';
 
 export default function Users() {
   const { data: users = [], isPending, isError, error, refetch } = useUsers();
@@ -9,7 +10,7 @@ export default function Users() {
   const { view, search, setView, setSearch } = useUiStore();
 
   const filteredUsers = users.filter((user) =>
-    user.name.toLowerCase().includes(search.toLowerCase()) ||
+    `${user.firstName} ${user.lastName}`.toLowerCase().includes(search.toLowerCase()) ||
     user.email.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -27,6 +28,7 @@ export default function Users() {
   return (
     <div>
       <h1>Users List</h1>
+      <AddUser />
 
       <input
         type="text"
@@ -41,7 +43,7 @@ export default function Users() {
       <div className={view === 'grid' ? 'users-grid' : 'users-list'}>
         {filteredUsers.map((user) => (
           <div key={user.id}>
-            <h3>{user.name}</h3>
+            <h3>{user.firstName} {user.lastName}</h3>
             <p>{user.email}</p>
             <Link to={`/users/${user.id}`}>View Details</Link>
           </div>
