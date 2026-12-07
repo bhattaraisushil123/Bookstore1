@@ -12,7 +12,13 @@ export default function Layout() {
       <header>
         <nav>
           <NavLink to="/">Home</NavLink>{' '}
-          <NavLink to="/users">Users</NavLink>{' '}
+
+          <NavLink
+            to="/users"
+            onMouseEnter={() => import('../pages/Users.jsx')}
+          >
+            Users
+          </NavLink>{' '}
 
           {user ? (
             <button onClick={logout}>
