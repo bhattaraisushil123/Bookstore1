@@ -5,6 +5,11 @@ import tailwindcss from '@tailwindcss/vite';
 import { visualizer } from 'rollup-plugin-visualizer';
 
 export default defineConfig({
+  preview: {
+  headers: {
+    'Cache-Control': 'no-cache',
+  },
+},
   plugins: [
     react(),
     tailwindcss(),
