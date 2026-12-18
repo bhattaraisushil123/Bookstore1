@@ -1,7 +1,5 @@
 import { pageLinks } from '../utils/query.js';
 
-// Dependency Injection: the controller RECEIVES its service instead of creating it.
-// It no longer imports UsersService or UsersRepository at all.
 export class UsersController {
   constructor(usersService) {
     this.usersService = usersService;
@@ -13,16 +11,34 @@ export class UsersController {
   };
 
   getById = async (req, res) => {
-    res.json({ data: await this.usersService.getById(req.params.id) });
+    const user = await this.usersService.getById(req.params.id);
+    res.json({ data: user });
   };
 
   create = async (req, res) => {
     const user = await this.usersService.create(req.body);
-    res.status(201).location(`${req.baseUrl}/${user.id}`).json({ data: user });
+
+    res.status(201)
+      .location(`${req.baseUrl}/${user.id}`)
+      .json({ data: user });
   };
 
   update = async (req, res) => {
-    res.json({ data: await this.usersService.update(req.params.id, req.body) });
+    const user = await this.usersService.update(
+      req.params.id,
+      req.body
+    );
+
+    res.json({ data: user });
+  };
+
+  changeRole = async (req, res) => {
+    const user = await this.usersService.changeRole(
+      req.params.id,
+      req.body.role
+    );
+
+    res.json({ data: user });
   };
 
   remove = async (req, res) => {

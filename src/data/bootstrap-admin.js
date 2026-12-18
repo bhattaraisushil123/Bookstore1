@@ -12,11 +12,15 @@ export async function bootstrapAdmin(
         email,
         password,
       },
-      { role: 'admin' }
+      {
+        role: 'admin',
+      }
     );
 
     console.log(`Admin account created: ${email}`);
   } catch (err) {
-    if (err.status !== 409) throw err;
+    if (err.status !== 409) {
+      throw err;
+    }
   }
 }

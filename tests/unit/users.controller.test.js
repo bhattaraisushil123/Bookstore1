@@ -1,16 +1,34 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { UsersController } from '../../../src/controllers/users.controller.js';
 
-// Thanks to Dependency Injection we can give the controller a FAKE service.
-// No repository, no hashing, no HTTP server — we only test what the controller does.
+import { beforeEach, describe, it } from 'vitest';
+import assert from 'node:assert/strict';
+import { UsersController } from '../../src/controllers/users.controller.js';
 
-// A fake Express `res` whose methods record calls and return `res` so they can be chained.
+// Simple fake function to record calls
+function createSpy(implementation = () => {}) {
+  const calls = [];
+
+  const fn = (...args) => {
+    calls.push(args);
+    return implementation(...args);
+  };
+
+  fn.calls = calls;
+  fn.setImplementation = (newImplementation) => {
+    implementation = newImplementation;
+  };
+
+  return fn;
+}
+
+// Fake Express response
 function fakeRes() {
   const res = {};
-  res.status = vi.fn(() => res);
-  res.location = vi.fn(() => res);
-  res.json = vi.fn(() => res);
-  res.end = vi.fn(() => res);
+
+  res.status = createSpy(() => res);
+  res.location = createSpy(() => res);
+  res.json = createSpy(() => res);
+  res.end = createSpy(() => res);
+
   return res;
 }
 
@@ -20,56 +38,114 @@ describe('UsersController', () => {
 
   beforeEach(() => {
     service = {
-      list: vi.fn(),
-      getById: vi.fn(),
-      create: vi.fn(),
-      update: vi.fn(),
-      remove: vi.fn(),
+      list: createSpy(),
+      getById: createSpy(),
+      create: createSpy(),
+      update: createSpy(),
+      remove: createSpy(),
     };
+
     controller = new UsersController(service);
   });
 
   it('create → 201 + Location + the created user', async () => {
-    service.create.mockResolvedValue({ id: 'u1', firstName: 'Sita' });
-    const req = { body: { firstName: 'Sita' }, baseUrl: '/api/v1/users' };
+    service.create.setImplementation(async () => ({
+      id: 'u1',
+      firstName: 'Sita'
+    }));
+
+    const req = {
+      body: { firstName: 'Sita' },
+      baseUrl: '/api/v1/users'
+    };
+
     const res = fakeRes();
 
     await controller.create(req, res);
 
-    expect(service.create).toHaveBeenCalledWith({ firstName: 'Sita' });
-    expect(res.status).toHaveBeenCalledWith(201);
-    expect(res.location).toHaveBeenCalledWith('/api/v1/users/u1');
-    expect(res.json).toHaveBeenCalledWith({ data: { id: 'u1', firstName: 'Sita' } });
+    assert.deepEqual(service.create.calls[0], [
+      { firstName: 'Sita' }
+    ]);
+
+    assert.deepEqual(res.status.calls[0], [201]);
+
+    assert.deepEqual(res.location.calls[0], [
+      '/api/v1/users/u1'
+    ]);
+
+    assert.deepEqual(res.json.calls[0], [
+      { data: { id: 'u1', firstName: 'Sita' } }
+    ]);
   });
 
   it('getById passes the route param to the service', async () => {
-    service.getById.mockResolvedValue({ id: 'u1' });
+    service.getById.setImplementation(async () => ({
+      id: 'u1'
+    }));
+
     const res = fakeRes();
 
-    await controller.getById({ params: { id: 'u1' } }, res);
+    await controller.getById(
+      { params: { id: 'u1' } },
+      res
+    );
 
-    expect(service.getById).toHaveBeenCalledWith('u1');
-    expect(res.json).toHaveBeenCalledWith({ data: { id: 'u1' } });
+    assert.deepEqual(service.getById.calls[0], ['u1']);
+
+    assert.deepEqual(res.json.calls[0], [
+      { data: { id: 'u1' } }
+    ]);
   });
 
   it('remove → 204 with no body', async () => {
     const res = fakeRes();
-    await controller.remove({ params: { id: 'u1' } }, res);
-    expect(service.remove).toHaveBeenCalledWith('u1');
-    expect(res.status).toHaveBeenCalledWith(204);
-    expect(res.end).toHaveBeenCalled();
+
+    await controller.remove(
+      { params: { id: 'u1' } },
+      res
+    );
+
+    assert.deepEqual(service.remove.calls[0], ['u1']);
+
+    assert.deepEqual(res.status.calls[0], [204]);
+
+    assert.equal(res.end.calls.length, 1);
   });
 
-  it('lets service errors propagate (Express 5 sends them to the error handler)', async () => {
-    service.getById.mockRejectedValue(Object.assign(new Error('nope'), { status: 404 }));
-    await expect(controller.getById({ params: { id: 'x' } }, fakeRes())).rejects.toMatchObject({ status: 404 });
+  it('lets service errors propagate', async () => {
+    service.getById.setImplementation(async () => {
+      throw Object.assign(new Error('nope'), { status: 404 });
+    });
+
+    await assert.rejects(
+      controller.getById(
+        { params: { id: 'x' } },
+        fakeRes()
+      ),
+      { status: 404 }
+    );
   });
 
-  it('works even when a method is passed around as a plain function (arrow fields keep `this`)', async () => {
-    service.list.mockResolvedValue({ data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 1 } });
-    const { list } = controller; // detached, exactly like router.get('/', controller.list)
+  it('works even when a method is passed around as a plain function', async () => {
+    service.list.setImplementation(async () => ({
+      data: [],
+      meta: {
+        page: 1,
+        limit: 20,
+        total: 0,
+        totalPages: 1
+      }
+    }));
+
+    const { list } = controller;
+
     const res = fakeRes();
-    await list({ query: {}, originalUrl: '/api/v1/users' }, res);
-    expect(res.json).toHaveBeenCalled();
+
+    await list(
+      { query: {}, originalUrl: '/api/v1/users' },
+      res
+    );
+
+    assert.equal(res.json.calls.length, 1);
   });
 });

@@ -1,19 +1,49 @@
+const toInt = (value, fallback) => {
+  const n = Number.parseInt(value, 10);
+  return Number.isNaN(n) ? fallback : n;
+};
 
-const env = process.env;
+const jwtSecret = process.env.JWT_SECRET ?? '';
 
-export const config = {
-  env: env.NODE_ENV ?? 'development',
-  nodeEnv: env.NODE_ENV ?? 'development',
-  isTest: env.NODE_ENV === 'test',
+if (jwtSecret.length < 32) {
+  throw new Error(
+    'JWT_SECRET must be set and at least 32 characters long (see .env.example)'
+  );
+}
 
-  port: Number(env.PORT ?? 3000),
-  host: env.HOST ?? '127.0.0.1',
-  bodyLimit: env.BODY_LIMIT ?? '100kb',
+export const config = Object.freeze({
+  env: process.env.NODE_ENV ?? 'development',
+  isProduction: process.env.NODE_ENV === 'production',
+  isTest: process.env.NODE_ENV === 'test',
+
+  port: toInt(process.env.PORT, 3000),
+  host: process.env.HOST ?? '127.0.0.1',
+  bodyLimit: process.env.BODY_LIMIT ?? '100kb',
+
+  auth: {
+    jwtSecret,
+    accessTokenTtlSeconds: toInt(
+      process.env.ACCESS_TOKEN_TTL_SECONDS,
+      15 * 60
+    ),
+    refreshTokenTtlDays: toInt(
+      process.env.REFRESH_TOKEN_TTL_DAYS,
+      7
+    ),
+    issuer: 'users-api',
+    audience: 'users-api',
+  },
 
   admin: {
-    firstName: env.ADMIN_FIRST_NAME ?? 'Admin',
-    lastName: env.ADMIN_LAST_NAME ?? 'User',
-    email: env.ADMIN_EMAIL ?? 'admin@example.com',
-    password: env.ADMIN_PASSWORD ?? 'Admin12345',
+    email: process.env.ADMIN_EMAIL,
+    password: process.env.ADMIN_PASSWORD,
   },
-};
+
+  github: {
+    clientId: process.env.GITHUB_CLIENT_ID,
+    clientSecret: process.env.GITHUB_CLIENT_SECRET,
+    callbackUrl:
+      process.env.GITHUB_CALLBACK_URL ??
+      'http://localhost:3000/api/v1/auth/github/callback',
+  },
+});
