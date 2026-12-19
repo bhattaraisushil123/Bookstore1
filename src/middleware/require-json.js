@@ -1,12 +1,33 @@
+
 import { HttpError } from '../utils/http-error.js';
 
 const METHODS_WITH_BODY = new Set(['POST', 'PUT', 'PATCH']);
 
-// App-level middleware: requests that carry a body MUST be JSON.
-// Without this, a form-encoded or text body is silently ignored and the user gets a confusing 400.
+// JSON for normal requests, multipart/form-data for file uploads.
+const ALLOWED_BODY_TYPES = [
+  'application/json',
+  'multipart/form-data',
+];
+
+// A request has a body if it is chunked or has non-zero Content-Length.
+const hasBody = (req) =>
+  req.get('transfer-encoding') !== undefined ||
+  Number(req.get('content-length') ?? 0) > 0;
+
 export function requireJson(req, res, next) {
-  if (METHODS_WITH_BODY.has(req.method) && !req.is('application/json')) {
-    return next(new HttpError(415, 'Unsupported Media Type', 'Content-Type must be application/json'));
+  if (
+    METHODS_WITH_BODY.has(req.method) &&
+    hasBody(req) &&
+    !req.is(ALLOWED_BODY_TYPES)
+  ) {
+    return next(
+      new HttpError(
+        415,
+        'Unsupported Media Type',
+        'Content-Type must be application/json (or multipart/form-data for uploads)'
+      )
+    );
   }
+
   next();
 }

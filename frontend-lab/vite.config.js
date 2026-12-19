@@ -5,9 +5,15 @@ import tailwindcss from '@tailwindcss/vite';
 import { visualizer } from 'rollup-plugin-visualizer';
 
 export default defineConfig({
-  preview: {
+preview: {
   headers: {
     'Cache-Control': 'no-cache',
+  },
+  proxy: {
+    '/api': {
+      target: 'http://127.0.0.1:3000',
+      changeOrigin: true,
+    },
   },
 },
   plugins: [

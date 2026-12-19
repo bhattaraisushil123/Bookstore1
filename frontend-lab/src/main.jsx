@@ -10,6 +10,7 @@ import {
 
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import App from './App.jsx';
+import './index.css';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 
